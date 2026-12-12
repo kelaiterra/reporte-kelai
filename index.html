@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reporte de avance en terreno · Kelái Terra</title>
+<meta name="claude:search" content="Reporte interactivo de avance diario en terreno de un contrato de mantenimiento de reforestaciones. Muestra actividad diaria, producción por tarea, avance por sitio y sector, programación de las próximas semanas y una bitácora filtrable, con descargas en Excel y PDF. Estilo corporativo verde y café, similar a un tablero de control de obra o parte diario.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10140f);--panel:light-dark(#ffffff,#171d16);--ink:light-dark(#262626,#e9ede6);--mut:light-dark(#5d6559,#a9b2a4);--line:light-dark(#CBD2C1,#2e382c);--zebra:light-dark(#F4F6F0,#1a2119);--sub:light-dark(#E3ECDD,#223021);--calc:light-dark(#E9EDE4,#1f271d);--g:#3A5C38;--cafe:#A07231;--crema:light-dark(#F5EDE0,#2a2318);--alert-bg:light-dark(#F8DCD7,#3a1d19);--alert:light-dark(#B42318,#ff9b8f);--s1:#2F6B33;--s2:#3478B8;--s3:#C08A2E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0}button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.scroll{overflow-x:auto}
+.num{font-variant-numeric:tabular-nums}.mut{color:var(--mut)}
+:focus-visible{outline:3px solid var(--cafe);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff}
+.top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;padding-block:22px}
+.logo{background:#fff;border-radius:10px;padding:8px 12px;display:block}.logo img{display:block;height:58px;width:auto}
+.top h1{font-size:clamp(24px,3.4vw,38px);font-weight:700;letter-spacing:-.01em}
+.top p{margin:6px 0 0;color:#dfe8da;font-size:15px}
+.live{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;background:rgba(255,255,255,.12);padding:5px 12px;border-radius:999px}
+.dot{width:9px;height:9px;border-radius:50%;background:#9be28f;box-shadow:0 0 0 0 rgba(155,226,143,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(155,226,143,0)}100%{box-shadow:0 0 0 0 rgba(155,226,143,0)}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-weight:700;font-size:15px}
+.btn svg{width:18px;height:18px}
+.b-w{background:#fff;color:var(--g)}.b-w:hover{background:#eef3ea}
+.b-c{background:var(--cafe);color:#fff}.b-c:hover{background:#8b6229}
+.b-o{background:transparent;border-color:var(--line);color:var(--ink)}.b-o:hover{background:var(--zebra)}
+@media(max-width:860px){.top .wrap{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:520px){.top .wrap{grid-template-columns:1fr}.logo img{height:46px}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="logo"><img src="assets/logo.png" alt="Kelái Terra · Servicios ambientales · Flora y vegetación"></span>
+  <div>
+   <h1>Avance en terreno, día a día</h1>
+   <p>Mantenimiento de Reforestaciones Fundo El Mollar · Contrato N° 4644010330 · Minera Los Pelambres · Consorcio Kelái Terra SpA</p>
+   <span class="live"><span class="dot" aria-hidden="true"></span><span id="liveTxt">Cargando datos…</span></span>
+  </div>
+  <div class="acts">
+   <button class="btn b-w" id="xlsBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>Excel</button>
+   <button class="btn b-c" id="pdfBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>Informe PDF</button>
+  </div>
+ </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--sub);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding-block:10px}
+.f{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+.f select,.f input{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.f input[type=date]{width:155px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.reset{margin-inline-start:auto}
+@media(max-width:900px){.bar{position:static}}
+nav.tabs{border-bottom:1px solid var(--line);background:var(--panel)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{flex:none;padding:14px 16px;color:var(--mut);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;font-size:15px}
+nav.tabs a[aria-current=page]{color:var(--g);border-color:var(--cafe)}
+:root[data-theme=dark] nav.tabs a[aria-current=page]{color:#cfe3c7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav.tabs a[aria-current=page]{color:#cfe3c7}}
+</style>
+<div class="bar" role="region" aria-label="Filtros">
+ <div class="wrap">
+  <div class="f">Período<div class="chips" id="presets"></div></div>
+  <label class="f">Desde<input type="date" id="fDesde"></label>
+  <label class="f">Hasta<input type="date" id="fHasta"></label>
+  <label class="f">Servicio<select id="fServ"><option value="">Todos</option></select></label>
+  <label class="f">Sitio<select id="fSitio"><option value="">Todos</option></select></label>
+  <button class="btn b-o reset" id="fReset" type="button">Limpiar filtros</button>
+ </div>
+</div>
+<nav class="tabs" aria-label="Secciones"><div class="wrap" id="tabs"></div></nav>
+
+<style>
+main{padding-block:26px 40px}
+section.view{display:none}section.view.on{display:block}
+.lead{font-size:clamp(22px,2.6vw,30px);font-weight:700;margin:0 0 6px;max-width:30ch;line-height:1.15}
+.lead + p{margin:0 0 20px;color:var(--mut);max-width:75ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--zebra);border-radius:12px;padding:14px 16px;border-top:4px solid var(--g)}
+.kpi:nth-child(2n){border-top-color:var(--cafe)}
+.kpi b{display:block;font-size:clamp(28px,3.2vw,40px);line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.kpi small{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.card h2{font-size:19px;margin-bottom:4px}.card h2 + p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.chart{width:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4;max-width:280px;opacity:0;transition:opacity .12s}
+#tip b{display:block}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:4px 12px;align-items:center;font-size:14px;margin-bottom:8px}
+.hbar .t{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px}
+.hbar .tr{height:10px;background:var(--zebra);border-radius:5px;overflow:hidden}.hbar .tr i{display:block;height:100%;border-radius:5px}
+.hbar .v{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
+.cal{display:grid;gap:4px}
+.cal .row{display:grid;grid-template-columns:72px repeat(5,minmax(0,1fr));gap:4px;align-items:center;font-size:12px}
+.cal button{height:34px;border:0;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.cal .hd{color:var(--mut);text-align:center}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.feed li i{width:10px;height:10px;border-radius:50%;margin-top:6px}
+.ugr{font-size:14px;color:var(--mut);margin:16px 0 8px;font-weight:700}.ugr:first-child{margin-top:0}
+.empty{padding:26px;text-align:center;color:var(--mut);background:var(--zebra);border-radius:12px}
+</style>
+<main class="wrap">
+<div id="tip" role="tooltip"></div>
+
+<section class="view" id="v-resumen" aria-labelledby="h-res">
+ <h2 class="lead" id="h-res">Resumen</h2>
+ <p id="resSub"></p>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid2">
+  <div class="card">
+   <h2>Actividad diaria en terreno</h2>
+   <p>Registros de terreno por día y tipo de trabajo. Toca un día para abrir su parte diario.</p>
+   <div class="legend" id="lgDaily"></div>
+   <svg class="chart" id="chDaily" height="260" role="img" aria-label="Registros por día"></svg>
+  </div>
+  <div class="card">
+   <h2>Calendario de trabajo</h2>
+   <p>Cada casilla es un día hábil; el tono indica cuántos registros hubo.</p>
+   <div class="cal" id="cal"></div>
+  </div>
+ </div>
+ <div class="grid2">
+  <div class="card">
+   <h2>Unidades intervenidas en mantención, acumulado</h2>
+   <p>Suma de unidades (plantas, protecciones, tutores) registradas en las tareas de mantención de reforestaciones.</p>
+   <svg class="chart" id="chCum" height="230" role="img" aria-label="Unidades acumuladas"></svg>
+  </div>
+  <div class="card">
+   <h2>Último registrado en terreno</h2>
+   <p id="feedSub"></p>
+   <ul class="feed" id="feed"></ul>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Producción por tarea</h2>
+  <p>Total acumulado en el período, en la unidad propia de cada tarea.</p>
+  <div id="prodTask"></div>
+ </div>
+</section>
+
+<style>
+.dnav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.dnav input{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:3px solid var(--g);padding-bottom:10px;margin-bottom:14px}
+.dhead h3{font-size:clamp(22px,2.4vw,28px)}
+.pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--sub);margin:2px 4px 2px 0}
+.svc{margin-bottom:16px}.svc h4{margin:0 0 6px;font-size:16px;display:flex;gap:8px;align-items:center}
+.svc h4 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--g);color:#fff;text-align:start;font-weight:700;padding:9px 10px;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+td.r,th.r{text-align:end}
+</style>
+<section class="view" id="v-parte-diario" aria-labelledby="h-pd">
+ <h2 class="lead" id="h-pd">Parte diario</h2>
+ <p>Elige un día para ver lo registrado en terreno y lo programado. Cada parte se descarga como PDF.</p>
+ <div class="dnav">
+  <button class="btn b-o" id="dPrev" type="button" aria-label="Día anterior con registros">‹ Anterior</button>
+  <input type="date" id="dDate" aria-label="Fecha del parte">
+  <button class="btn b-o" id="dNext" type="button" aria-label="Día siguiente con registros">Siguiente ›</button>
+  <button class="btn b-o" id="dLast" type="button">Último día</button>
+  <button class="btn b-c" id="dPdf" type="button">Descargar parte (PDF)</button>
+ </div>
+ <div class="card" id="parte"></div>
+</section>
+
+<style>
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.site h3{font-size:20px;margin-bottom:2px}.site .meta{font-size:14px;color:var(--mut);margin-bottom:12px}
+.mx td,.mx th{text-align:center;padding:6px}.mx td:first-child,.mx th:first-child{text-align:start}
+.mx td.c{font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<section class="view" id="v-sitios" aria-labelledby="h-si">
+ <h2 class="lead" id="h-si">Avance por sitio y sector</h2>
+ <p>Qué se ha hecho en cada sitio del Fundo El Mollar, sector por sector.</p>
+ <div class="sites" id="sites"></div>
+ <div class="card">
+  <h2>Presencia en terreno por sitio y semana</h2>
+  <p>Número de registros por semana en cada sitio.</p>
+  <div class="scroll"><table class="mx" id="mx"></table></div>
+ </div>
+</section>
+
+<style>
+.gantt{font-size:13px}
+.gantt th{font-size:12px;padding:6px 4px;text-align:center}
+.gantt th.t{text-align:start;min-width:260px}
+.gantt td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.gantt td.t{text-align:start}
+.gantt td.g{background:var(--sub)!important;font-weight:700;text-align:start}
+.gantt .on{display:block;height:18px;border-radius:4px}
+.gantt .hoy{outline:2px solid var(--cafe);outline-offset:-2px}
+.gantt th.we{background:#2e4a2c}
+</style>
+<section class="view" id="v-programacion" aria-labelledby="h-pr">
+ <h2 class="lead" id="h-pr">Programación de las próximas semanas</h2>
+ <p id="prSub"></p>
+ <div class="legend" id="lgProg"></div>
+ <div class="card"><div class="scroll"><table class="gantt" id="gantt"></table></div></div>
+</section>
+
+<style>
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.tbar input{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);width:min(360px,100%)}
+th button{all:unset;cursor:pointer}th button::after{content:" ↕";opacity:.6}
+th[aria-sort=ascending] button::after{content:" ↑";opacity:1}th[aria-sort=descending] button::after{content:" ↓";opacity:1}
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:14px}
+</style>
+<section class="view" id="v-bitacora" aria-labelledby="h-bi">
+ <h2 class="lead" id="h-bi">Bitácora de terreno</h2>
+ <p>Todos los registros del período, con búsqueda y orden. Lo que ves es lo que se descarga.</p>
+ <div class="tbar">
+  <label class="f">Buscar<input type="search" id="q" placeholder="Tarea, sector, actividad…"></label>
+  <span class="mut" id="qCount"></span>
+ </div>
+ <div class="card"><div class="scroll"><table class="stack" id="tbl"></table></div>
+ <div class="pager"><button class="btn b-o" id="pPrev" type="button">‹</button><span id="pInfo"></span><button class="btn b-o" id="pNext" type="button">›</button></div></div>
+</section>
+</main>
+
+<style>
+footer{border-top:4px solid var(--g);background:var(--zebra);font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:18px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--g);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;transition:.2s;z-index:30;max-width:92vw}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--alert);}
+</style>
+<footer><div class="wrap"><span>Consorcio Kelái Terra SpA · Contrato 4644010330</span><span id="footSrc"></span></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GRUPOS=['Mantenimiento','Construcción','Instalación de faena'];
+const GCOL={'Mantenimiento':'#2F6B33','Construcción':'#3478B8','Instalación de faena':'#C08A2E'};
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dmy=s=>{const d=pd(s);return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`};
+const dlong=s=>{const d=pd(s);return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`};
+const dshort=s=>{const d=pd(s);return `${d.getDate()}/${d.getMonth()+1}`};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>{const d=pd(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
+const nf=(v,dec)=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:dec??2});
+const UN={un:'un',ha:'ha',gl:'gl'};
+const today=iso(new Date());
+const weekdays=(a,b)=>{const out=[];for(let s=a;s<=b;s=addD(s,1)){const g=pd(s).getDay();if(g>0&&g<6)out.push(s)}return out};
+
+let D=null,F={desde:'',hasta:'',serv:'',sitio:'',preset:'todo'},R=[],sortK='fecha',sortDir=-1,page=0,parteDate='';
+const PS=25;
+
+/* ---------- datos ---------- */
+async function load(first){
+  try{
+    const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    const nd=await r.json();
+    const changed=!D||nd.generado!==D.generado;
+    D=nd;
+    if(first)initFilters();
+    if(changed){render();if(!first)toast('Datos actualizados desde el registro de terreno');}
+    live();
+  }catch(e){
+    if(first){$('liveTxt').textContent='No se pudieron cargar los datos';}
+  }
+}
+function live(){
+  if(!D)return;
+  const g=new Date(D.generado);const mins=Math.round((Date.now()-g)/60000);
+  const t=mins<1?'recién':mins<60?`hace ${mins} min`:mins<1440?`hace ${Math.round(mins/60)} h`:`el ${g.toLocaleDateString('es-CL')}`;
+  $('liveTxt').textContent=`Actualizado ${t} · ${g.toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})}`;
+  $('footSrc').textContent=`Fuente: ${D.fuente} · ${D.registros.length} registros`;
+}
+setInterval(()=>load(false),5*60*1000);
+setInterval(live,60*1000);
+
+/* ---------- filtros ---------- */
+const PRESETS=[['todo','Todo el contrato'],['semana','Semana en curso'],['7','Últimos 7 días'],['mes','Mes en curso']];
+function bounds(){const f=D.registros.map(r=>r.fecha).sort();return[f[0]||today,f[f.length-1]||today]}
+function applyPreset(p){
+  const[a,b]=bounds();F.preset=p;
+  if(p==='todo'){F.desde=a;F.hasta=b>today?b:today}
+  if(p==='semana'){F.desde=monday(today);F.hasta=addD(F.desde,6)}
+  if(p==='7'){F.desde=addD(today,-6);F.hasta=today}
+  if(p==='mes'){F.desde=today.slice(0,8)+'01';F.hasta=today}
+}
+function initFilters(){
+  $('presets').innerHTML=PRESETS.map(([k,l])=>`<button class="chip" type="button" data-p="${k}" aria-pressed="false">${l}</button>`).join('');
+  const cods=[...new Map(D.registros.map(r=>[r.cod,r.servicio])).entries()].sort((a,b)=>a[0].localeCompare(b[0],'es',{numeric:true}));
+  $('fServ').insertAdjacentHTML('beforeend',cods.map(([c,s])=>`<option value="${esc(c)}">${esc(s)}</option>`).join(''));
+  const sit=[...new Set(D.registros.map(r=>r.sitio))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  $('fSitio').insertAdjacentHTML('beforeend',sit.map(s=>`<option>${esc(s)}</option>`).join(''));
+  applyPreset('todo');
+}
+function syncFilterUI(){
+  $('fDesde').value=F.desde;$('fHasta').value=F.hasta;$('fServ').value=F.serv;$('fSitio').value=F.sitio;
+  document.querySelectorAll('#presets .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===F.preset));
+}
+function filtered(){
+  return D.registros.filter(r=>(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)&&(!F.serv||r.cod===F.serv)&&(!F.sitio||r.sitio===F.sitio));
+}
+function filtroTxt(){
+  const p=[`${dmy(F.desde)} al ${dmy(F.hasta)}`];
+  if(F.serv)p.push($('fServ').selectedOptions[0].textContent);
+  if(F.sitio)p.push(F.sitio);
+  return p.join(' · ');
+}
+
+/* ---------- cálculos ---------- */
+function kpi(rs){
+  const dias=new Set(rs.map(r=>r.fecha));
+  const un=rs.filter(r=>r.grupo==='Mantenimiento'&&r.unidad==='un'&&r.sitio!=='Gabinete').reduce((a,r)=>a+(r.cantidad||0),0);
+  const haM=new Map();rs.filter(r=>r.unidad==='ha').forEach(r=>{const k=r.cod+'|'+r.sector;haM.set(k,Math.max(haM.get(k)||0,r.cantidad||0))});
+  const ha=[...haM.values()].reduce((a,b)=>a+b,0);
+  const sitios=new Set(rs.filter(r=>/^Sitio/i.test(r.sitio)).map(r=>r.sitio));
+  const sectores=new Set(rs.filter(r=>/^Sitio/i.test(r.sitio)).map(r=>r.sitio+'|'+r.sector));
+  return{dias:dias.size,regs:rs.length,un,ha,frentes:new Set(rs.map(r=>r.cod)).size,tareas:new Set(rs.map(r=>r.tarea)).size,sitios:sitios.size,sectores:sectores.size,ultimo:[...dias].sort().pop()};
+}
+/* un: suma · ha: superficie sin repetir sectores · gl: partida global, se informa en días trabajados */
+function fin(o){if(o.unidad==='ha')o.total=[...o.sec.values()].reduce((a,b)=>a+b,0);else if(o.unidad==='gl'){o.total=o.dias.size;o.unidad='días';o.glob=true}else o.total=o.sum}
+function prodTask(rs){
+  const m=new Map();
+  rs.forEach(r=>{const k=r.tarea+'|'+r.unidad;const o=m.get(k)||{tarea:r.tarea,actividad:r.actividad,grupo:r.grupo,cod:r.cod,unidad:r.unidad,total:0,dias:new Set(),n:0};
+    o.sum=(o.sum||0)+(r.cantidad||0);o.dias.add(r.fecha);o.n++;(o.sec||(o.sec=new Map())).set(r.sector,Math.max(o.sec.get(r.sector)||0,r.cantidad||0));m.set(k,o)});
+  m.forEach(fin);
+  return[...m.values()].sort((a,b)=>GRUPOS.indexOf(a.grupo)-GRUPOS.indexOf(b.grupo)||b.n-a.n);
+}
+function bySite(rs){
+  const m=new Map();
+  rs.forEach(r=>{const s=m.get(r.sitio)||{sitio:r.sitio,regs:0,dias:new Set(),sect:new Map(),tareas:new Set()};
+    s.regs++;s.dias.add(r.fecha);s.tareas.add(r.tarea);
+    const k=r.sector+'|'+r.tarea+'|'+r.unidad;const o=s.sect.get(k)||{sector:r.sector,tarea:r.tarea,unidad:r.unidad,grupo:r.grupo,total:0,n:0,ult:''};
+    o.sum=(o.sum||0)+(r.cantidad||0);(o.dias||(o.dias=new Set())).add(r.fecha);(o.sec||(o.sec=new Map())).set(r.sector,Math.max(o.sec.get(r.sector)||0,r.cantidad||0));o.n++;o.ult=r.fecha>o.ult?r.fecha:o.ult;s.sect.set(k,o);m.set(r.sitio,s)});
+  m.forEach(s=>s.sect.forEach(fin));
+  const rk=s=>/^Sitio/i.test(s)?0:/faena/i.test(s)?1:2;
+  return[...m.values()].sort((a,b)=>rk(a.sitio)-rk(b.sitio)||a.sitio.localeCompare(b.sitio,'es',{numeric:true}));
+}
+
+/* ---------- tooltip ---------- */
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=Math.max(8,e.clientY-tip.offsetHeight-12);tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.opacity=0}
+
+/* ---------- vistas ---------- */
+function render(){
+  if(!D)return;syncFilterUI();R=filtered();
+  renderResumen();renderParte();renderSitios();renderProg();renderTabla();
+}
+function renderResumen(){
+  const k=kpi(R);
+  $('h-res').textContent=k.regs?`${nf(k.un,0)} unidades intervenidas en ${k.dias} días de terreno`:'Sin registros en el período';
+  $('resSub').textContent=`${filtroTxt()}. Datos del registro diario de terreno de Kelái Terra.`;
+  $('kpis').innerHTML=[
+    [k.dias,'Días con trabajo en terreno',k.ultimo?`Último: ${dlong(k.ultimo)}`:''],
+    [k.regs,'Registros de terreno','Cada registro es una tarea en un sector y un día'],
+    [nf(k.un,0),'Unidades intervenidas en mantención','Plantas, protecciones y tutores'],
+    [nf(k.ha,1)+' ha','Superficie con trabajo técnico','Diagnóstico, inspección y diseño, sin duplicar sitios'],
+    [k.sectores,'Sectores intervenidos',`En ${k.sitios} sitios del fundo`],
+    [k.tareas,'Tareas distintas ejecutadas',`${k.frentes} frentes de servicio activos`],
+  ].map(([v,l,s])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span>${s?`<small>${esc(s)}</small>`:''}</div>`).join('');
+  $('lgDaily').innerHTML=GRUPOS.map(g=>`<span><i style="background:${GCOL[g]}"></i>${g}</span>`).join('');
+  drawDaily();drawCum();drawCal();
+  const last=[...new Set(R.map(r=>r.fecha))].sort().slice(-2);
+  const fr=R.filter(r=>last.includes(r.fecha)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  $('feedSub').textContent=last.length?`Registros de ${last.map(dlong).join(' y ')}.`:'';
+  $('feed').innerHTML=fr.length?fr.slice(0,6).map(r=>`<li><i style="background:${GCOL[r.grupo]}"></i><span><b>${esc(r.tarea)}</b><br><span class="mut">${esc(r.cod)} · ${esc(r.sitio)}${r.sector&&r.sector!==r.sitio?' · '+esc(r.sector):''} · ${dshort(r.fecha)}</span></span><span class="num">${r.cantidad!=null?nf(r.cantidad)+' '+esc(r.unidad):''}</span></li>`).join(''):'<li class="mut">Sin registros en el período.</li>';
+  const pt=prodTask(R);const mx={};pt.forEach(p=>mx[p.unidad]=Math.max(mx[p.unidad]||0,p.total));
+  const UNL={un:'En unidades (suma de lo registrado)',ha:'En hectáreas (superficie cubierta, sin repetir sectores)','días':'Partidas globales (días trabajados)'};const uo=['un','ha','días'];
+  const bar=p=>`<div class="hbar"><div class="t"><span>${esc(p.tarea)} <span class="mut">· ${esc(p.cod)} · ${p.dias.size} día${p.dias.size>1?'s':''}</span></span></div><div class="tr"><i style="width:${(p.total/(mx[p.unidad]||1)*100).toFixed(1)}%;background:${GCOL[p.grupo]}"></i></div><div class="v">${nf(p.total)} ${esc(p.unidad)}</div></div>`;
+  $('prodTask').innerHTML=pt.length?uo.filter(u=>pt.some(p=>p.unidad===u)).concat([...new Set(pt.map(p=>p.unidad))].filter(u=>!uo.includes(u))).map(u=>`<h3 class="ugr">${esc(UNL[u]||u)}</h3>`+pt.filter(p=>p.unidad===u).sort((a,b)=>b.total-a.total).map(bar).join('')).join(''):'<div class="empty">Sin registros en el período.</div>';
+}
+function svgSize(svg){return{w:svg.clientWidth||600,h:+svg.getAttribute('height')}}
+function dayAxis(){
+  const ds=R.map(r=>r.fecha).sort();if(!ds.length)return[];
+  return weekdays(ds[0],ds[ds.length-1]);
+}
+function drawDaily(){
+  const svg=$('chDaily');const{w,h}=svgSize(svg);const days=dayAxis();
+  if(!days.length){svg.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle" fill="currentColor" opacity=".6">Sin registros en el período</text>`;return}
+  const cnt=days.map(d=>{const o={d};GRUPOS.forEach(g=>o[g]=R.filter(r=>r.fecha===d&&r.grupo===g).length);o.t=GRUPOS.reduce((a,g)=>a+o[g],0);return o});
+  const max=Math.max(4,...cnt.map(c=>c.t));const top=Math.ceil(max/2)*2;
+  const L=34,B=26,T=10,Rr=6,pw=w-L-Rr,ph=h-B-T,bw=pw/days.length,gap=Math.min(4,bw*.25);
+  const y=v=>T+ph-v/top*ph;let s='';
+  for(let i=0;i<=4;i++){const v=top/4*i;s+=`<line x1="${L}" x2="${w-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`}
+  const every=Math.ceil(days.length/(pw/46));
+  cnt.forEach((c,i)=>{let acc=0;const x=L+i*bw+gap/2,bwi=Math.max(2,bw-gap);
+    GRUPOS.forEach(g=>{if(!c[g])return;const y0=y(acc),y1=y(acc+c[g]);s+=`<rect x="${x}" y="${y1+1}" width="${bwi}" height="${Math.max(1,y0-y1-1)}" rx="${Math.min(4,bwi/2)}" fill="${GCOL[g]}"/>`;acc+=c[g]});
+    if(i%every===0)s+=`<text x="${x+bwi/2}" y="${h-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${dshort(c.d)}</text>`;
+    s+=`<rect class="hit" data-i="${i}" x="${L+i*bw}" y="${T}" width="${bw}" height="${ph}" fill="transparent" style="cursor:pointer"/>`});
+  svg.innerHTML=s;
+  svg.querySelectorAll('.hit').forEach(el=>{const c=cnt[+el.dataset.i];
+    el.onmousemove=e=>showTip(e,`<b>${esc(dlong(c.d))}</b>${c.t?GRUPOS.filter(g=>c[g]).map(g=>`${g}: ${c[g]}`).join('<br>'):'Sin registros'}`);
+    el.onmouseleave=hideTip;el.onclick=()=>{hideTip();openParte(c.d)}});
+}
+function drawCum(){
+  const svg=$('chCum');const{w,h}=svgSize(svg);
+  const rs=R.filter(r=>r.grupo==='Mantenimiento'&&r.unidad==='un'&&r.sitio!=='Gabinete');
+  const days=dayAxis();
+  if(!rs.length||!days.length){svg.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle" fill="currentColor" opacity=".6">Sin unidades de mantención en el período</text>`;return}
+  let acc=0;const pts=days.map(d=>{const v=rs.filter(r=>r.fecha===d).reduce((a,r)=>a+r.cantidad,0);acc+=v;return{d,v,acc}});
+  const top=Math.ceil(acc/1000)*1000||1000;
+  const L=48,B=26,T=14,Rr=12,pw=w-L-Rr,ph=h-B-T;
+  const x=i=>L+(days.length<2?pw/2:i/(days.length-1)*pw),y=v=>T+ph-v/top*ph;let s='';
+  for(let i=0;i<=4;i++){const v=top/4*i;s+=`<line x1="${L}" x2="${w-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${nf(v,0)}</text>`}
+  const line=pts.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p.acc).toFixed(1)}`).join('');
+  s+=`<path d="${line}L${x(pts.length-1)},${y(0)}L${x(0)},${y(0)}Z" fill="#2F6B33" opacity=".12"/><path d="${line}" fill="none" stroke="#2F6B33" stroke-width="2.5"/>`;
+  const every=Math.ceil(days.length/(pw/56));
+  pts.forEach((p,i)=>{if(i%every===0)s+=`<text x="${x(i)}" y="${h-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${dshort(p.d)}</text>`});
+  const lp=pts[pts.length-1];s+=`<circle cx="${x(pts.length-1)}" cy="${y(lp.acc)}" r="5" fill="#2F6B33" stroke="var(--panel)" stroke-width="2"/><text x="${x(pts.length-1)-8}" y="${y(lp.acc)-10}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${nf(lp.acc,0)} un</text>`;
+  s+=`<line id="cx" y1="${T}" y2="${T+ph}" stroke="currentColor" opacity="0"/><rect id="cHit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  svg.innerHTML=s;const hit=svg.querySelector('#cHit'),cx=svg.querySelector('#cx');
+  hit.onmousemove=e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(pts.length-1,Math.round((e.clientX-r.left-L)/(pw/Math.max(1,pts.length-1)))));const p=pts[i];
+    cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('opacity','.35');
+    showTip(e,`<b>${esc(dlong(p.d))}</b>En el día: ${nf(p.v,0)} un<br>Acumulado: ${nf(p.acc,0)} un`)};
+  hit.onmouseleave=()=>{hideTip();cx.setAttribute('opacity','0')};
+}
+function drawCal(){
+  const days=dayAxis();if(!days.length){$('cal').innerHTML='<div class="empty">Sin registros</div>';return}
+  const cnt={};R.forEach(r=>cnt[r.fecha]=(cnt[r.fecha]||0)+1);const mx=Math.max(...Object.values(cnt));
+  const weeks=[];for(let m=monday(days[0]);m<=days[days.length-1];m=addD(m,7))weeks.push(m);
+  const shade=v=>v?`color-mix(in srgb,#2F6B33 ${Math.round(22+v/mx*78)}%,transparent)`:'var(--zebra)';
+  let s=`<div class="row"><span></span>${['lun','mar','mié','jue','vie'].map(d=>`<span class="hd">${d}</span>`).join('')}</div>`;
+  weeks.forEach(m=>{s+=`<div class="row"><span class="mut">Sem. ${dshort(m)}</span>`;
+    for(let i=0;i<5;i++){const d=addD(m,i);const v=cnt[d]||0;const fut=d>today;
+      s+=`<button type="button" data-d="${d}" style="background:${shade(v)};color:${v/mx>.45?'#fff':'inherit'};${fut?'opacity:.35':''}" aria-label="${esc(dlong(d))}: ${v} registros">${v||''}</button>`}
+    s+='</div>'});
+  $('cal').innerHTML=s;
+  $('cal').querySelectorAll('button').forEach(b=>{b.onclick=()=>openParte(b.dataset.d);
+    b.onmousemove=e=>showTip(e,`<b>${esc(dlong(b.dataset.d))}</b>${cnt[b.dataset.d]||0} registros`);b.onmouseleave=hideTip});
+}
+
+/* ---------- parte diario ---------- */
+function diasConReg(){return[...new Set(D.registros.map(r=>r.fecha))].sort()}
+function openParte(d){parteDate=d;location.hash='parte-diario';renderParte();}
+function progDia(d){return(D.programacion.items||[]).filter(p=>p.dias.includes(d))}
+function parteData(d){
+  const rs=D.registros.filter(r=>r.fecha===d&&(!F.serv||r.cod===F.serv)&&(!F.sitio||r.sitio===F.sitio));
+  const byS=new Map();rs.forEach(r=>{const a=byS.get(r.servicio)||[];a.push(r);byS.set(r.servicio,a)});
+  const tot={};rs.forEach(r=>{if(r.cantidad!=null)tot[r.unidad]=(tot[r.unidad]||0)+r.cantidad});
+  return{rs,byS,tot,prog:progDia(d)};
+}
+function renderParte(){
+  const ds=diasConReg();if(!parteDate)parteDate=ds[ds.length-1]||today;
+  $('dDate').value=parteDate;
+  const{rs,byS,tot,prog}=parteData(parteDate);
+  let s=`<div class="dhead"><h3>${esc(dlong(parteDate))}</h3><span>${rs.length} registro${rs.length===1?'':'s'} ${Object.entries(tot).map(([u,v])=>`<span class="pill">${nf(v)} ${esc(u)}</span>`).join('')}</span></div>`;
+  if(!rs.length)s+=`<div class="empty">${parteDate>today?'Día futuro: abajo verás lo programado.':'No hay registros de terreno para este día con los filtros actuales.'}</div>`;
+  byS.forEach((arr,serv)=>{s+=`<div class="svc"><h4><i style="background:${GCOL[arr[0].grupo]}"></i>${esc(serv)}</h4><table class="stack"><thead><tr><th>Actividad</th><th>Tarea</th><th>Sitio</th><th>Sector</th><th class="r">Cantidad</th></tr></thead><tbody>${arr.map(r=>`<tr><td>${esc(r.actividad)}</td><td>${esc(r.tarea)}</td><td>${esc(r.sitio)}</td><td>${esc(r.sector)}</td><td class="r num">${r.cantidad!=null?nf(r.cantidad)+' '+esc(r.unidad):''}</td></tr>`).join('')}</tbody></table></div>`});
+  if(prog.length&&parteDate>today){s+=`<div class="svc"><h4>Programado para este día</h4><table class="stack"><thead><tr><th>Servicio</th><th>Actividad</th><th>Tarea</th></tr></thead><tbody>${prog.map(p=>`<tr><td>${esc(p.cod)}</td><td>${esc(p.actividad)}</td><td>${esc(p.tarea)}</td></tr>`).join('')}</tbody></table></div>`}
+  $('parte').innerHTML=s;
+}
+function stepParte(dir){const ds=diasConReg();if(!ds.length)return;let i=ds.findIndex(d=>d>=parteDate);
+  if(dir<0){i=ds.filter(d=>d<parteDate).length-1}else{i=ds.findIndex(d=>d>parteDate)}
+  if(i>=0&&i<ds.length){parteDate=ds[i];renderParte()}}
+
+/* ---------- sitios ---------- */
+function renderSitios(){
+  const S=bySite(R);
+  $('sites').innerHTML=S.length?S.map(s=>{const rows=[...s.sect.values()].sort((a,b)=>a.sector.localeCompare(b.sector,'es',{numeric:true}));
+    const mx={};rows.forEach(r=>mx[r.unidad]=Math.max(mx[r.unidad]||0,r.total));
+    return`<div class="card site"><h3>${esc(s.sitio)}</h3><div class="meta">${s.regs} registros · ${s.dias.size} días · ${s.tareas.size} tareas</div>${rows.map(r=>`<div class="hbar"><div class="t"><span><b>${esc(r.sector)}</b> <span class="mut">· ${esc(r.tarea)}</span></span><span class="mut">${dshort(r.ult)}</span></div><div class="tr"><i style="width:${(r.total/(mx[r.unidad]||1)*100).toFixed(1)}%;background:${GCOL[r.grupo]}"></i></div><div class="v">${nf(r.total)} ${esc(r.unidad)}</div></div>`).join('')}</div>`}).join(''):'<div class="empty">Sin registros en el período.</div>';
+  const days=dayAxis();const weeks=[];if(days.length)for(let m=monday(days[0]);m<=days[days.length-1];m=addD(m,7))weeks.push(m);
+  const sit=S.map(s=>s.sitio);
+  $('mx').innerHTML=weeks.length?`<thead><tr><th>Sitio</th>${weeks.map(w=>`<th>${dshort(w)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${sit.map(si=>{const c=weeks.map(w=>R.filter(r=>r.sitio===si&&r.fecha>=w&&r.fecha<=addD(w,6)).length);return`<tr><td>${esc(si)}</td>${c.map(v=>`<td class="c" style="background:${v?`color-mix(in srgb,#2F6B33 ${Math.min(90,18+v*12)}%,transparent)`:''};color:${v>5?'#fff':'inherit'}">${v||''}</td>`).join('')}<td class="c">${c.reduce((a,b)=>a+b,0)}</td></tr>`}).join('')}</tbody>`:'';
+}
+
+/* ---------- programación ---------- */
+function renderProg(){
+  const P=D.programacion||{items:[]};const it=P.items.filter(p=>!F.serv||p.cod===F.serv);
+  $('prSub').textContent=P.desde?`Del ${dmy(P.desde)} al ${dmy(P.hasta)}. Tareas planificadas por día hábil según la planificación semanal vigente.`:'';
+  $('lgProg').innerHTML=`<span><i style="background:#A07231"></i>Día programado</span>`;
+  if(!it.length){$('gantt').innerHTML='<tbody><tr><td class="empty">Sin tareas programadas para el período.</td></tr></tbody>';return}
+  const days=weekdays(P.desde,P.hasta);
+  const byS=new Map();it.forEach(p=>{const a=byS.get(p.servicio)||[];a.push(p);byS.set(p.servicio,a)});
+  let s=`<thead><tr><th class="t">Tarea</th>${days.map(d=>`<th class="${d===today?'hoy':''}">${['','L','M','M','J','V'][pd(d).getDay()]}<br>${dshort(d)}</th>`).join('')}</tr></thead><tbody>`;
+  byS.forEach((arr,sv)=>{s+=`<tr><td class="g" colspan="${days.length+1}">${esc(sv)}</td></tr>`;
+    arr.forEach(p=>{s+=`<tr><td class="t">${esc(p.tarea)}<br><span class="mut">${esc(p.actividad)}</span></td>${days.map(d=>`<td class="${d===today?'hoy':''}">${p.dias.includes(d)?`<span class="on" style="background:#A07231" title="${esc(dlong(d))}"></span>`:''}</td>`).join('')}</tr>`})});
+  $('gantt').innerHTML=s+'</tbody>';
+}
+
+/* ---------- bitácora ---------- */
+const COLS=[['fecha','Fecha'],['cod','Servicio'],['actividad','Actividad'],['tarea','Tarea'],['sitio','Sitio'],['sector','Sector'],['cantidad','Cantidad'],['unidad','Unidad']];
+function tableRows(){
+  const q=$('q').value.trim().toLowerCase();
+  let rs=R.filter(r=>!q||[r.tarea,r.actividad,r.sector,r.sitio,r.servicio,r.etapa].join(' ').toLowerCase().includes(q));
+  rs=rs.slice().sort((a,b)=>{const x=a[sortK],y=b[sortK];return(typeof x==='number'||typeof y==='number'?(x??0)-(y??0):String(x).localeCompare(String(y),'es',{numeric:true}))*sortDir||b.fecha.localeCompare(a.fecha)});
+  return rs;
+}
+function renderTabla(){
+  const rs=tableRows();const pages=Math.max(1,Math.ceil(rs.length/PS));page=Math.min(page,pages-1);
+  $('qCount').textContent=`${rs.length} registro${rs.length===1?'':'s'}`;
+  $('tbl').innerHTML=`<thead><tr>${COLS.map(([k,l])=>`<th class="${k==='cantidad'?'r':''}" ${k===sortK?`aria-sort="${sortDir>0?'ascending':'descending'}"`:''}><button type="button" data-k="${k}">${l}</button></th>`).join('')}</tr></thead><tbody>${rs.slice(page*PS,page*PS+PS).map(r=>`<tr><td class="num">${dmy(r.fecha)}</td><td>${esc(r.cod)}</td><td>${esc(r.actividad)}</td><td>${esc(r.tarea)}</td><td>${esc(r.sitio)}</td><td>${esc(r.sector)}</td><td class="r num">${r.cantidad!=null?nf(r.cantidad):''}</td><td>${esc(r.unidad)}</td></tr>`).join('')||`<tr><td colspan="8" class="mut">Sin registros.</td></tr>`}</tbody>`;
+  $('pInfo').textContent=`Página ${page+1} de ${pages}`;$('pPrev').disabled=page===0;$('pNext').disabled=page>=pages-1;
+  $('tbl').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sortDir=sortK===k?-sortDir:(k==='fecha'?-1:1);sortK=k;renderTabla()});
+}
+
+/* ---------- navegación ---------- */
+const VIEWS=[['resumen','Resumen'],['parte-diario','Parte diario'],['sitios','Por sitio'],['programacion','Programación'],['bitacora','Bitácora']];
+$('tabs').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" data-v="${k}">${l}</a>`).join('');
+function route(){const h=location.hash.slice(1);const v=VIEWS.some(x=>x[0]===h)?h:'resumen';
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='resumen'&&D){drawDaily();drawCum()}}
+addEventListener('hashchange',route);
+
+/* ---------- eventos ---------- */
+$('presets').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;applyPreset(b.dataset.p);page=0;render()};
+$('fDesde').onchange=e=>{F.desde=e.target.value;F.preset='';page=0;render()};
+$('fHasta').onchange=e=>{F.hasta=e.target.value;F.preset='';page=0;render()};
+$('fServ').onchange=e=>{F.serv=e.target.value;page=0;render()};
+$('fSitio').onchange=e=>{F.sitio=e.target.value;page=0;render()};
+$('fReset').onclick=()=>{F.serv='';F.sitio='';applyPreset('todo');$('q').value='';page=0;render()};
+$('q').oninput=()=>{page=0;renderTabla()};
+$('pPrev').onclick=()=>{page--;renderTabla()};$('pNext').onclick=()=>{page++;renderTabla()};
+$('dDate').onchange=e=>{if(e.target.value){parteDate=e.target.value;renderParte()}};
+$('dPrev').onclick=()=>stepParte(-1);$('dNext').onclick=()=>stepParte(1);
+$('dLast').onclick=()=>{const ds=diasConReg();parteDate=ds[ds.length-1];renderParte()};
+const ro=new ResizeObserver(()=>{if(D&&$('v-resumen').classList.contains('on')){drawDaily();drawCum()}});ro.observe($('chDaily'));
+
+/* ---------- descargas ---------- */
+let DL=null,inClaude=!!(window.claude&&window.claude.use);
+if(inClaude)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+let tt;function toast(m,err){const t=$('toast');t.textContent=m;t.classList.toggle('err',!!err);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
+async function save(filename,blob){
+  if(DL){try{await DL.save({filename,data:blob});toast('Archivo descargado: '+filename)}catch(e){if(e&&e.code!=='declined')toast('No se pudo descargar ('+(e.code||'error')+')',true)}return}
+  if(inClaude){toast('Las descargas no están habilitadas en esta vista.',true);return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Archivo descargado: '+filename);
+}
+const libs={};
+function lib(src){return libs[src]||(libs[src]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];ko(new Error('lib'))};document.head.appendChild(s)}))}
+const stamp=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`};
+
+/* ---------- utilidades de exportación ---------- */
+const BRAND={g:'3A5C38',cafe:'A07231',sub:'E3ECDD',zebra:'F4F6F0',calc:'E9EDE4',grid:'CBD2C1',ink:'262626',mut:'5D6559'};
+const SUBT='Contrato N° 4644010330 · Minera Los Pelambres · Consorcio Kelái Terra SpA';
+const PIE='Consorcio Kelái Terra SpA · Contrato 4644010330';
+let logoData=null,logoSize=null;
+async function logo(){if(logoData)return logoData;const b=await (await fetch('assets/logo.png')).blob();logoData=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+  logoSize=await new Promise(ok=>{const i=new Image();i.onload=()=>ok({w:i.naturalWidth,h:i.naturalHeight});i.src=logoData});return logoData}
+function weeksOf(days){const m=new Map();days.forEach(d=>{const w=monday(d);m.set(w,(m.get(w)||[]).concat(d))});return[...m.entries()]}
+function resumenLineas(rs){
+  const k=kpi(rs),pt=prodTask(rs),S=bySite(rs).filter(s=>/^Sitio/i.test(s.sitio));const out=[];
+  const top=pt.filter(p=>p.unidad==='un').sort((a,b)=>b.total-a.total)[0];
+  if(top)out.push(`${top.tarea}: ${nf(top.total,0)} unidades en ${top.dias.size} días de trabajo.`);
+  if(S.length)out.push(`Trabajo en ${S.length} sitios del fundo (${S.map(s=>s.sitio).join(', ')}) y ${k.sectores} sectores intervenidos.`);
+  const ha=pt.filter(p=>p.unidad==='ha'&&p.grupo==='Mantenimiento').sort((a,b)=>b.total-a.total)[0];
+  if(ha)out.push(`${ha.tarea}: ${nf(ha.total)} ha cubiertas.`);
+  const cons=pt.filter(p=>p.grupo==='Construcción');if(cons.length)out.push(`Construcción: ${cons.length} tareas de ingeniería y preparación (${[...new Set(cons.map(c=>c.cod))].join(', ')}).`);
+  const inst=pt.filter(p=>p.grupo==='Instalación de faena');if(inst.length)out.push(`Instalación de faena: ${inst.length} frentes trabajados, ${inst.reduce((a,p)=>a+p.dias.size,0)} jornadas.`);
+  if(k.ultimo)out.push(`Último registro de terreno: ${dlong(k.ultimo)}.`);
+  return out;
+}
+
+/* ---------- Excel (ExcelJS) ---------- */
+$('xlsBtn').onclick=async()=>{
+  const btn=$('xlsBtn');btn.disabled=true;toast('Generando Excel…');
+  try{
+    await lib('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
+    const lg=await logo();const E=window.ExcelJS;const wb=new E.Workbook();
+    wb.creator='Consorcio Kelái Terra SpA';wb.created=new Date();wb.title='Reporte de avance en terreno';
+    const A=c=>'FF'+c;
+    const F=(o={})=>({name:'Arial',size:o.size||10,bold:!!o.bold,italic:!!o.italic,color:{argb:A(o.color||BRAND.ink)}});
+    const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:A(c)}});
+    const bd={top:{style:'thin',color:{argb:A(BRAND.grid)}},left:{style:'thin',color:{argb:A(BRAND.grid)}},bottom:{style:'thin',color:{argb:A(BRAND.grid)}},right:{style:'thin',color:{argb:A(BRAND.grid)}}};
+    const img=wb.addImage({base64:lg,extension:'png'});
+    const per=`Período: ${filtroTxt()}   ·   Datos al ${new Date(D.generado).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})}   ·   Emitido ${new Date().toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})}`;
+    function hoja(name,title,widths,opt={}){
+      const ws=wb.addWorksheet(name,{properties:{tabColor:{argb:A(opt.tab||BRAND.g)}},views:[{showGridLines:false}],
+        pageSetup:{paperSize:1,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.4,right:.4,top:.5,bottom:.6,header:.25,footer:.3}},
+        headerFooter:{oddFooter:`&L&"Arial,Regular"&8${PIE}&R&"Arial,Regular"&8Página &P de &N`,evenFooter:`&L&"Arial,Regular"&8${PIE}&R&"Arial,Regular"&8Página &P de &N`}});
+      ws.columns=widths.map(w=>({width:w}));const n=widths.length;
+      [1,2,3].forEach(r=>ws.getRow(r).height=19);
+      const lw=logoSize?Math.round(48*logoSize.w/logoSize.h):95;
+      ws.addImage(img,{tl:{col:0.06,row:0.25},ext:{width:lw,height:48},editAs:'oneCell'});
+      let px=0,c0=0;while(c0<n&&px<lw+4){px+=widths[c0]*7+5;c0++}c0=Math.min(c0,n-1)+1;
+      if(c0<n){ws.mergeCells(1,c0,1,n);ws.mergeCells(2,c0,2,n);ws.mergeCells(3,c0,3,n);}
+      Object.assign(ws.getCell(1,c0),{value:title,font:F({size:15,bold:true,color:BRAND.g}),alignment:{vertical:'middle'}});
+      Object.assign(ws.getCell(2,c0),{value:SUBT,font:F({size:9,color:BRAND.mut}),alignment:{vertical:'middle'}});
+      Object.assign(ws.getCell(3,c0),{value:'Mantenimiento de Reforestaciones Fundo El Mollar',font:F({size:9,italic:true,color:BRAND.mut}),alignment:{vertical:'middle'}});
+      ws.getRow(4).height=4;for(let c=1;c<=n;c++)ws.getCell(4,c).fill=fill(BRAND.cafe);
+      ws.mergeCells(5,1,5,n);Object.assign(ws.getCell(5,1),{value:per,font:F({size:8,italic:true,color:BRAND.mut})});ws.getRow(5).height=16;
+      ws.pageSetup.printTitlesRow=opt.titleRow?`${opt.titleRow}:${opt.titleRow}`:undefined;
+      return ws;
+    }
+    function secRow(ws,r,txt,n){ws.mergeCells(r,1,r,n);const c=ws.getCell(r,1);c.value=txt;c.font=F({size:11,bold:true,color:BRAND.g});ws.getRow(r).height=20;
+      for(let i=1;i<=n;i++)ws.getCell(r,i).border={bottom:{style:'medium',color:{argb:A(BRAND.cafe)}}};}
+    function head(ws,r,labels){const row=ws.getRow(r);row.height=30;labels.forEach((l,i)=>{const c=row.getCell(i+1);c.value=l;c.font=F({bold:true,color:'FFFFFF'});c.fill=fill(BRAND.g);c.border=bd;c.alignment={vertical:'middle',horizontal:'center',wrapText:true}})}
+    function body(ws,r,vals,i,fmts,o={}){const row=ws.getRow(r);vals.forEach((v,j)=>{const c=row.getCell(j+1);c.value=v;c.font=F(o.font);c.fill=fill(o.fill||(i%2?BRAND.zebra:'FFFFFF'));c.border=bd;
+      c.alignment={vertical:'top',wrapText:true,horizontal:fmts[j]&&fmts[j]!=='@'&&fmts[j]!=='t'?'right':'left'};if(fmts[j]&&fmts[j]!=='t'&&fmts[j]!=='@')c.numFmt=fmts[j]})}
+    function total(ws,r,label,n,formulas){const row=ws.getRow(r);row.height=20;for(let j=1;j<=n;j++){const c=row.getCell(j);c.fill=fill(BRAND.g);c.font=F({bold:true,color:'FFFFFF'});c.border=bd}
+      row.getCell(1).value=label;Object.entries(formulas).forEach(([col,f])=>{const c=row.getCell(+col);c.value={formula:f.f};c.numFmt=f.fmt||'#,##0';c.alignment={horizontal:'right'}})}
+    function sub(ws,r,txt,n){ws.mergeCells(r,1,r,n);const c=ws.getCell(r,1);c.value=txt;c.font=F({bold:true,color:BRAND.g});c.fill=fill(BRAND.sub);c.border=bd;ws.getRow(r).height=18}
+    const L=i=>String.fromCharCode(64+i);
+    const k=kpi(R);const pt=prodTask(R);const days=dayAxis();
+
+    /* Resumen */
+    let ws=hoja('Resumen','REPORTE DE AVANCE EN TERRENO',[16,16,16,16,16,16,16,16,16,16]);
+    secRow(ws,7,'1. Indicadores del período',10);
+    const K=[[k.dias,'Días con trabajo en terreno','#,##0'],[k.regs,'Registros de terreno','#,##0'],[Math.round(k.un),'Unidades intervenidas en mantención (un)','#,##0'],
+             [+k.ha.toFixed(2),'Superficie con trabajo técnico (ha)','#,##0.0'],[k.sectores,`Sectores intervenidos (${k.sitios} sitios)`,'#,##0'],[k.tareas,`Tareas distintas (${k.frentes} frentes)`,'#,##0']];
+    K.forEach(([v,l,f],i)=>{const r=9+Math.floor(i/3)*3,c=1+(i%3)*3;ws.mergeCells(r,c,r,c+2);ws.mergeCells(r+1,c,r+1,c+2);
+      const cv=ws.getCell(r,c);cv.value=v;cv.numFmt=f;cv.font=F({size:20,bold:true,color:BRAND.g});cv.fill=fill(BRAND.calc);cv.alignment={horizontal:'center',vertical:'middle'};
+      const cl=ws.getCell(r+1,c);cl.value=l;cl.font=F({size:9,color:BRAND.mut});cl.fill=fill(BRAND.calc);cl.alignment={horizontal:'center',vertical:'top',wrapText:true};
+      for(let j=c;j<c+3;j++){ws.getCell(r,j).border={top:{style:'thick',color:{argb:A(i%2?BRAND.cafe:BRAND.g)}}};}
+      ws.getRow(r).height=34;ws.getRow(r+1).height=26});
+    let r=16;secRow(ws,r,'2. Lo más relevante',10);r+=2;
+    resumenLineas(R).forEach(t=>{ws.mergeCells(r,1,r,10);const c=ws.getCell(r,1);c.value='•  '+t;c.font=F();c.alignment={wrapText:true,vertical:'top'};ws.getRow(r).height=18;r++});
+    r++;secRow(ws,r,'3. Actividad por semana',10);r+=2;
+    const W=weeksOf(days);head(ws,r,['Semana (lunes)','Días hábiles','Días con trabajo','Mantenimiento','Construcción','Inst. faena','Total registros','Unidades mant. (un)']);const r0=r+1;
+    W.forEach(([w,ds],i)=>{const rr=R.filter(x=>x.fecha>=w&&x.fecha<=addD(w,6));r++;
+      body(ws,r,[pd(w),ds.length,new Set(rr.map(x=>x.fecha)).size,...GRUPOS.map(g=>rr.filter(x=>x.grupo===g).length),{formula:`SUM(D${r}:F${r})`},Math.round(rr.filter(x=>x.grupo==='Mantenimiento'&&x.unidad==='un'&&x.sitio!=='Gabinete').reduce((a,x)=>a+x.cantidad,0))],i,['dd-mm-yyyy','#,##0','#,##0','#,##0','#,##0','#,##0','#,##0','#,##0']);
+      ws.getCell(r,7).fill=fill(BRAND.calc)});
+    r++;total(ws,r,'TOTAL',8,{2:{f:`SUM(B${r0}:B${r-1})`},3:{f:`SUM(C${r0}:C${r-1})`},4:{f:`SUM(D${r0}:D${r-1})`},5:{f:`SUM(E${r0}:E${r-1})`},6:{f:`SUM(F${r0}:F${r-1})`},7:{f:`SUM(G${r0}:G${r-1})`},8:{f:`SUM(H${r0}:H${r-1})`}});
+    if(r>r0)ws.addConditionalFormatting({ref:`H${r0}:H${r-1}`,rules:[{type:'dataBar',minLength:0,maxLength:100,cfvo:[{type:'min'},{type:'max'}],color:{argb:A('2F6B33')},gradient:false}]});
+
+    /* Producción por tarea */
+    ws=hoja('Producción','PRODUCCIÓN POR TAREA',[9,20,30,48,9,11,14,10],{titleRow:7});
+    head(ws,7,['Servicio','Tipo de trabajo','Actividad','Tarea','Días','Registros','Total','Unidad']);ws.views=[{state:'frozen',ySplit:7,showGridLines:false}];r=7;
+    const UNL={un:'Unidades (suma de lo registrado)',ha:'Hectáreas (superficie cubierta, sin repetir sectores)','días':'Partidas globales (días trabajados)'};
+    ['un','ha','días'].forEach(u=>{const g=pt.filter(p=>p.unidad===u).sort((a,b)=>b.total-a.total);if(!g.length)return;r++;sub(ws,r,UNL[u],8);const a=r+1;
+      g.forEach((p,i)=>{r++;body(ws,r,[p.cod,p.grupo,p.actividad,p.tarea,p.dias.size,p.n,+p.total.toFixed(2),p.unidad],i,['t','t','t','t','#,##0','#,##0',u==='ha'?'#,##0.00':'#,##0','t'])});
+      ws.addConditionalFormatting({ref:`G${a}:G${r}`,rules:[{type:'dataBar',minLength:0,maxLength:100,cfvo:[{type:'num',value:0},{type:'max'}],color:{argb:A(u==='un'?'2F6B33':u==='ha'?'3478B8':'C08A2E')},gradient:false}]})});
+    ws.autoFilter={from:'A7',to:`H${r}`};
+
+    /* Por sitio */
+    ws=hoja('Por sitio','AVANCE POR SITIO Y SECTOR',[14,48,11,13,9,14],{titleRow:7});
+    head(ws,7,['Sector','Tarea','Registros','Total','Unidad','Último registro']);ws.views=[{state:'frozen',ySplit:7,showGridLines:false}];r=7;
+    bySite(R).forEach(s=>{r++;sub(ws,r,`${s.sitio}  ·  ${s.regs} registros · ${s.dias.size} días · ${s.tareas.size} tareas`,6);
+      [...s.sect.values()].sort((a,b)=>a.sector.localeCompare(b.sector,'es',{numeric:true})).forEach((o,i)=>{r++;body(ws,r,[o.sector,o.tarea,o.n,+o.total.toFixed(2),o.unidad,pd(o.ult)],i,['t','t','#,##0',o.unidad==='ha'?'#,##0.00':'#,##0','t','dd-mm-yyyy'])})});
+
+    /* Actividad diaria */
+    ws=hoja('Actividad diaria','ACTIVIDAD DIARIA EN TERRENO',[13,12,15,14,14,14,17],{titleRow:7});
+    head(ws,7,['Fecha','Día','Mantenimiento','Construcción','Inst. faena','Total registros','Unidades mant. (un)']);ws.views=[{state:'frozen',ySplit:7,showGridLines:false}];r=7;
+    days.forEach((d,i)=>{r++;const rr=R.filter(x=>x.fecha===d);body(ws,r,[pd(d),DIAS[pd(d).getDay()],...GRUPOS.map(g=>rr.filter(x=>x.grupo===g).length),{formula:`SUM(C${r}:E${r})`},Math.round(rr.filter(x=>x.grupo==='Mantenimiento'&&x.unidad==='un'&&x.sitio!=='Gabinete').reduce((a,x)=>a+x.cantidad,0))],i,['dd-mm-yyyy','t','#,##0','#,##0','#,##0','#,##0','#,##0']);ws.getCell(r,6).fill=fill(BRAND.calc)});
+    if(days.length){ws.addConditionalFormatting({ref:`F8:F${r}`,rules:[{type:'dataBar',minLength:0,maxLength:100,cfvo:[{type:'num',value:0},{type:'max'}],color:{argb:A('2F6B33')},gradient:false}]});
+      r++;total(ws,r,'TOTAL',7,{3:{f:`SUM(C8:C${r-1})`},4:{f:`SUM(D8:D${r-1})`},5:{f:`SUM(E8:E${r-1})`},6:{f:`SUM(F8:F${r-1})`},7:{f:`SUM(G8:G${r-1})`}})}
+
+    /* Bitácora */
+    ws=hoja('Bitácora','BITÁCORA DE TERRENO',[12,11,9,30,24,32,46,12,13,11,8],{titleRow:7});
+    head(ws,7,['Fecha','Día','Servicio','Servicio (detalle)','Etapa','Actividad','Tarea','Sitio','Sector','Cantidad','Unidad']);ws.views=[{state:'frozen',ySplit:7,xSplit:1,showGridLines:false}];
+    const bt=tableRows().sort((a,b)=>a.fecha.localeCompare(b.fecha));
+    bt.forEach((x,i)=>body(ws,8+i,[pd(x.fecha),DIAS[pd(x.fecha).getDay()],x.cod,x.servicio,x.etapa,x.actividad,x.tarea,x.sitio,x.sector,x.cantidad,x.unidad],i,['dd-mm-yyyy','t','t','t','t','t','t','t','t','#,##0.##','t']));
+    ws.autoFilter={from:'A7',to:`K${7+bt.length}`};
+    total(ws,8+bt.length,`TOTAL REGISTROS`,11,{3:{f:`COUNTA(C8:C${7+bt.length})`}});
+
+    /* Programación */
+    const P=D.programacion;const pdays=weekdays(P.desde,P.hasta);const it=P.items.filter(p=>!F.serv||p.cod===F.serv);
+    ws=hoja('Programación','PROGRAMACIÓN DE LAS PRÓXIMAS SEMANAS',[44,30,...pdays.map(()=>6)],{titleRow:8});
+    const pw=ws.getRow(7);pw.height=16;let cc=3;weeksOf(pdays).forEach(([w,ds])=>{ws.mergeCells(7,cc,7,cc+ds.length-1);const c=ws.getCell(7,cc);c.value=`Semana del ${dmy(w)}`;c.font=F({bold:true,size:9,color:BRAND.g});c.fill=fill(BRAND.sub);c.alignment={horizontal:'center'};c.border=bd;cc+=ds.length});
+    head(ws,8,['Tarea','Actividad',...pdays.map(d=>`${['','L','M','M','J','V'][pd(d).getDay()]}\n${dshort(d)}`)]);
+    for(let j=3;j<3+pdays.length;j++){const c=ws.getCell(8,j);c.fill=fill(BRAND.sub);c.font=F({bold:true,size:8,color:BRAND.g})}
+    ws.views=[{state:'frozen',ySplit:8,xSplit:2,showGridLines:false}];r=8;
+    const byS=new Map();it.forEach(p=>byS.set(p.servicio,(byS.get(p.servicio)||[]).concat(p)));
+    byS.forEach((arr,sv)=>{r++;sub(ws,r,sv,2+pdays.length);arr.forEach((p,i)=>{r++;body(ws,r,[p.tarea,p.actividad,...pdays.map(()=>'')],i,['t','t']);
+      pdays.forEach((d,j)=>{if(p.dias.includes(d)){const c=ws.getCell(r,3+j);c.fill=fill(BRAND.cafe)}})})});
+    if(!it.length){r++;ws.getCell(r,1).value='Sin tareas programadas para el período.'}
+
+    /* Notas */
+    ws=hoja('Notas','NOTAS Y CRITERIOS DEL REPORTE',[20,110]);
+    const notas=['Fuente: registro diario de terreno de Consorcio Kelái Terra SpA (CONTROL DE ACTIVIDADES), actualizado durante la jornada.',
+      'Cada registro corresponde a una tarea ejecutada en un sitio y sector en una fecha determinada.',
+      'Unidades (un): se suman las cantidades registradas (plantas, protecciones, tutores u otros elementos).',
+      'Hectáreas (ha): se informa la superficie cubierta sin repetir un mismo sector cuando se interviene más de una vez.',
+      'Partidas globales (gl): se informan como días trabajados en la partida.',
+      'Programación: tareas planificadas desde el día siguiente a la emisión, según la planificación semanal vigente.',
+      `Filtros aplicados al emitir: ${filtroTxt()}.`];
+    notas.forEach((t,i)=>{ws.mergeCells(7+i,1,7+i,2);const c=ws.getCell(7+i,1);c.value=`${i+1}.  ${t}`;c.font=F();c.alignment={wrapText:true,vertical:'top'};ws.getRow(7+i).height=20});
+
+    wb.views=[{activeTab:0}];
+    const buf=await wb.xlsx.writeBuffer();
+    await save(`Reporte_Avance_Kelai_Terra_${stamp()}.xlsx`,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  }catch(e){console.error(e);toast('No se pudo generar el Excel. Revisa tu conexión e intenta de nuevo.',true)}
+  btn.disabled=false;
+};
+
+/* ---------- PDF (jsPDF, gráficos vectoriales) ---------- */
+const RGB=h=>[parseInt(h.slice(-6,-4),16),parseInt(h.slice(-4,-2),16),parseInt(h.slice(-2),16)];
+const C={g:RGB('3A5C38'),cafe:RGB('A07231'),sub:RGB('E3ECDD'),zebra:RGB('F4F6F0'),calc:RGB('E9EDE4'),grid:RGB('CBD2C1'),ink:RGB('262626'),mut:RGB('5D6559'),w:[255,255,255]};
+async function pdfBase(title){
+  await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+  const lg=await logo();const doc=new window.jspdf.jsPDF({unit:'mm',format:'letter'});
+  doc.setProperties({title,author:'Consorcio Kelái Terra SpA',subject:'Contrato 4644010330 · Minera Los Pelambres',creator:'Consorcio Kelái Terra SpA'});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=16;
+  const lh=14,lw=logoSize?lh*logoSize.w/logoSize.h:28;
+  const P={doc,W,H,M,y:34,cover:false,
+    header(){doc.addImage(lg,'PNG',M,9,lw,lh);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...C.g);doc.text(title,W-M,14.5,{align:'right'});
+      doc.setFont('helvetica','normal');doc.setFontSize(7.8);doc.setTextColor(...C.mut);doc.text(SUBT,W-M,19.5,{align:'right'});
+      doc.setFillColor(...C.cafe);doc.rect(M,25.5,W-2*M,.9,'F');},
+    page(){doc.addPage();this.header();this.y=34},
+    need(h){if(this.y+h>H-20)this.page()},
+    sec(n,t,d){this.need(22);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...C.g);doc.text(`${n}. ${t}`,M,this.y+4);
+      if(d){doc.setFont('helvetica','normal');doc.setFontSize(8.3);doc.setTextColor(...C.mut);const ls=doc.splitTextToSize(d,W-2*M);doc.text(ls,M,this.y+9);this.y+=9+ls.length*3.6}else this.y+=8},
+    finish(skipFirst){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);if(skipFirst&&i===1)continue;doc.setDrawColor(...C.grid);doc.setLineWidth(.3);doc.line(M,H-13,W-M,H-13);
+      doc.setFont('helvetica','normal');doc.setFontSize(7.8);doc.setTextColor(...C.mut);doc.text(`${PIE} · Página ${i} de ${n}`,W/2,H-8.5,{align:'center'})}}};
+  return P;
+}
+const TB=P=>({styles:{font:'helvetica',fontSize:8,textColor:C.ink,lineColor:C.grid,lineWidth:.15,cellPadding:{top:1.6,bottom:1.6,left:2,right:2},valign:'middle'},headStyles:{fillColor:C.g,textColor:255,fontStyle:'bold',halign:'left'},
+  alternateRowStyles:{fillColor:C.zebra},margin:{left:P.M,right:P.M,top:34,bottom:20},didDrawPage:()=>P.header()});
+function kpiBoxes(P,items,y,dark){const{doc,W,M}=P;const n=items.length,gap=4,bw=(W-2*M-gap*(n-1))/n;
+  items.forEach(([v,l],i)=>{const x=M+i*(bw+gap);doc.setFillColor(...(dark?[255,255,255]:C.calc));doc.roundedRect(x,y,bw,20,1.6,1.6,'F');doc.setFillColor(...(i%2?C.cafe:C.g));doc.rect(x,y,bw,1.3,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...C.g);doc.text(String(v),x+bw/2,y+10,{align:'center'});
+    doc.setFont('helvetica','normal');doc.setFontSize(6.6);doc.setTextColor(...C.mut);doc.text(doc.splitTextToSize(l,bw-4),x+bw/2,y+14.6,{align:'center'})})}
+function chartBars(P,days,h){const{doc,W,M}=P;const x0=M+9,w=W-2*M-9,y0=P.y,ph=h-8;
+  const cnt=days.map(d=>{const o={d};GRUPOS.forEach(g=>o[g]=R.filter(r=>r.fecha===d&&r.grupo===g).length);o.t=GRUPOS.reduce((a,g)=>a+o[g],0);return o});
+  const top=Math.max(2,Math.ceil(Math.max(...cnt.map(c=>c.t))/2)*2);const y=v=>y0+ph-v/top*ph;
+  doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(...C.mut);doc.setDrawColor(...C.grid);doc.setLineWidth(.15);
+  for(let i=0;i<=4;i++){const v=top/4*i;doc.line(x0,y(v),x0+w,y(v));doc.text(nf(v,1),x0-1.5,y(v)+1,{align:'right'})}
+  const bw=w/Math.max(1,days.length),gap=Math.min(1,bw*.25),every=Math.ceil(days.length/(w/11));
+  cnt.forEach((c,i)=>{let acc=0;const x=x0+i*bw+gap/2,b=Math.max(.6,bw-gap);
+    GRUPOS.forEach(g=>{if(!c[g])return;doc.setFillColor(...RGB(GCOL[g]));const y1=y(acc+c[g]),y2=y(acc);doc.rect(x,y1+.15,b,Math.max(.3,y2-y1-.3),'F');acc+=c[g]});
+    if(i%every===0){doc.setTextColor(...C.mut);doc.text(dshort(c.d),x+b/2,y0+ph+4,{align:'center'})}});
+  let lx=x0;doc.setFontSize(7);GRUPOS.forEach(g=>{doc.setFillColor(...RGB(GCOL[g]));doc.rect(lx,y0+h+.5,3,3,'F');doc.setTextColor(...C.ink);doc.text(g,lx+4.3,y0+h+3);lx+=doc.getTextWidth(g)+11});
+  P.y+=h+8}
+function chartLine(P,days,h){const{doc,W,M}=P;const rs=R.filter(r=>r.grupo==='Mantenimiento'&&r.unidad==='un'&&r.sitio!=='Gabinete');
+  let acc=0;const pts=days.map(d=>{acc+=rs.filter(r=>r.fecha===d).reduce((a,r)=>a+r.cantidad,0);return acc});
+  const top=Math.ceil(Math.max(1,acc)/1000)*1000;const x0=M+13,w=W-2*M-18,y0=P.y,ph=h-6;const x=i=>x0+(days.length<2?w/2:i/(days.length-1)*w),y=v=>y0+ph-v/top*ph;
+  doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(...C.mut);doc.setDrawColor(...C.grid);doc.setLineWidth(.15);
+  for(let i=0;i<=4;i++){const v=top/4*i;doc.line(x0,y(v),x0+w,y(v));doc.text(nf(v,0),x0-1.5,y(v)+1,{align:'right'})}
+  const every=Math.ceil(days.length/(w/13));days.forEach((d,i)=>{if(i%every===0)doc.text(dshort(d),x(i),y0+ph+4,{align:'center'})});
+  doc.setFillColor(...C.calc);const poly=pts.map((v,i)=>[x(i),y(v)]);
+  if(poly.length>1){const lines=[];for(let i=1;i<poly.length;i++)lines.push([poly[i][0]-poly[i-1][0],poly[i][1]-poly[i-1][1]]);lines.push([0,y(0)-poly[poly.length-1][1]],[poly[0][0]-poly[poly.length-1][0],0]);doc.lines(lines,poly[0][0],poly[0][1],[1,1],'F',true)}
+  doc.setDrawColor(...RGB('2F6B33'));doc.setLineWidth(.7);for(let i=1;i<poly.length;i++)doc.line(poly[i-1][0],poly[i-1][1],poly[i][0],poly[i][1]);
+  const l=poly[poly.length-1];if(l){doc.setFillColor(...RGB('2F6B33'));doc.circle(l[0],l[1],1.1,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...C.ink);doc.text(`${nf(acc,0)} un`,l[0]-2,l[1]-2.5,{align:'right'})}
+  P.y+=h+6}
+$('pdfBtn').onclick=async()=>{
+  const btn=$('pdfBtn');btn.disabled=true;toast('Generando informe PDF…');
+  try{
+    const P=await pdfBase('Reporte de avance en terreno');const{doc,W,H,M}=P;const k=kpi(R);const days=dayAxis();const lg=await logo();
+    /* portada */
+    doc.setFillColor(...C.g);doc.rect(0,0,W,112,'F');doc.setFillColor(...C.cafe);doc.rect(0,112,W,2.2,'F');
+    const cw=logoSize?22*logoSize.w/logoSize.h:44;doc.setFillColor(255,255,255);doc.roundedRect(M,16,cw+10,30,2.5,2.5,'F');doc.addImage(lg,'PNG',M+5,20,cw,22);
+    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(27);doc.text('Reporte de avance',M,68);doc.text('en terreno',M,79);
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(223,232,218);doc.text('Mantenimiento de Reforestaciones Fundo El Mollar',M,90);doc.text(SUBT,M,96);
+    doc.setFontSize(9.5);doc.text(`Período: ${filtroTxt()}`,M,104);
+    P.y=124;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...C.g);doc.text('Indicadores del período',M,P.y);P.y+=4;
+    kpiBoxes(P,[[k.dias,'Días con trabajo en terreno'],[k.regs,'Registros de terreno'],[nf(k.un,0),'Unidades intervenidas en mantención']],P.y);P.y+=24;
+    kpiBoxes(P,[[nf(k.ha,1)+' ha','Superficie con trabajo técnico'],[k.sectores,`Sectores intervenidos en ${k.sitios} sitios`],[k.tareas,`Tareas distintas, ${k.frentes} frentes`]],P.y);P.y+=30;
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...C.g);doc.text('Lo más relevante',M,P.y);P.y+=6;
+    doc.setFont('helvetica','normal');doc.setFontSize(9.3);doc.setTextColor(...C.ink);
+    resumenLineas(R).forEach(t=>{const ls=doc.splitTextToSize(t,W-2*M-6);doc.setFillColor(...C.cafe);doc.circle(M+1.3,P.y-1.2,.9,'F');doc.text(ls,M+5,P.y);P.y+=ls.length*4.4+1.6});
+    doc.setDrawColor(...C.grid);doc.setLineWidth(.3);doc.line(M,H-33,W-M,H-33);doc.setFontSize(8.3);doc.setTextColor(...C.mut);
+    doc.text('Emitido por Consorcio Kelái Terra SpA para Minera Los Pelambres.',M,H-27);
+    doc.text(`Datos del registro de terreno al ${new Date(D.generado).toLocaleString('es-CL',{dateStyle:'long',timeStyle:'short'})}. Emitido el ${new Date().toLocaleString('es-CL',{dateStyle:'long',timeStyle:'short'})}.`,M,H-22.5);
+    doc.setFont('helvetica','bold');doc.text('Contenido:',M,H-18);doc.setFont('helvetica','normal');doc.text('1 Actividad diaria · 2 Avance acumulado · 3 Producción por tarea · 4 Sitios y sectores · 5 Programación · 6 Bitácora',M+16,H-18);
+    /* secciones */
+    P.page();
+    P.sec(1,'Actividad diaria en terreno','Registros de terreno por día hábil y tipo de trabajo.');
+    if(days.length)chartBars(P,days,58);else{doc.text('Sin registros en el período.',M,P.y);P.y+=8}
+    P.sec(2,'Avance acumulado de mantención','Unidades intervenidas (plantas, protecciones y tutores) acumuladas en el período.');
+    if(days.length)chartLine(P,days,52);
+    P.sec(3,'Producción por tarea','Total del período en la unidad propia de cada tarea. Hectáreas sin repetir sectores; partidas globales en días trabajados.');
+    const pt=prodTask(R);const UNL={un:'Unidades',ha:'Hectáreas','días':'Partidas globales (días trabajados)'};const mx={};pt.forEach(p=>mx[p.unidad]=Math.max(mx[p.unidad]||0,p.total));
+    const body=[];['un','ha','días'].forEach(u=>{const g=pt.filter(p=>p.unidad===u).sort((a,b)=>b.total-a.total);if(!g.length)return;body.push([{content:UNL[u],colSpan:5,styles:{fillColor:C.sub,textColor:C.g,fontStyle:'bold'}}]);
+      g.forEach(p=>body.push([p.cod,p.tarea,p.dias.size,'',{content:`${nf(p.total)} ${p.unidad}`,_bar:p.total/(mx[u]||1),_g:p.grupo}]))});
+    doc.autoTable({...TB(P),startY:P.y,head:[['Serv.','Tarea','Días','Avance relativo','Total']],body,columnStyles:{0:{cellWidth:13},2:{cellWidth:12,halign:'right'},3:{cellWidth:44},4:{cellWidth:26,halign:'right',fontStyle:'bold'}},
+      didDrawCell:d=>{if(d.section==='body'&&d.column.index===3){const raw=d.row.raw[4];if(raw&&raw._bar!=null){doc.setFillColor(...C.zebra);doc.roundedRect(d.cell.x+2,d.cell.y+d.cell.height/2-1.2,d.cell.width-4,2.4,1.2,1.2,'F');doc.setFillColor(...RGB(GCOL[raw._g]));doc.roundedRect(d.cell.x+2,d.cell.y+d.cell.height/2-1.2,Math.max(1.2,(d.cell.width-4)*raw._bar),2.4,1.2,1.2,'F')}}}});
+    P.y=doc.lastAutoTable.finalY+9;
+    P.sec(4,'Avance por sitio y sector','Detalle de lo ejecutado en cada sitio del fundo.');
+    const sb=[];bySite(R).forEach(s=>{sb.push([{content:`${s.sitio}  ·  ${s.regs} registros · ${s.dias.size} días · ${s.tareas.size} tareas`,colSpan:5,styles:{fillColor:C.sub,textColor:C.g,fontStyle:'bold'}}]);
+      [...s.sect.values()].sort((a,b)=>a.sector.localeCompare(b.sector,'es',{numeric:true})).forEach(o=>sb.push([o.sector,o.tarea,o.n,`${nf(o.total)} ${o.unidad}`,dmy(o.ult)]))});
+    doc.autoTable({...TB(P),startY:P.y,head:[['Sector','Tarea','Reg.','Total','Último']],body:sb,columnStyles:{0:{cellWidth:22},2:{cellWidth:12,halign:'right'},3:{cellWidth:26,halign:'right'},4:{cellWidth:22}}});
+    P.y=doc.lastAutoTable.finalY+9;
+    const pr=D.programacion;const it=pr.items.filter(p=>!F.serv||p.cod===F.serv);const pdays=weekdays(pr.desde,pr.hasta);
+    P.page();P.sec(5,'Programación de las próximas semanas',`Del ${dmy(pr.desde)} al ${dmy(pr.hasta)}, según la planificación semanal vigente.`);
+    if(it.length){const gb=[];const byS=new Map();it.forEach(p=>byS.set(p.servicio,(byS.get(p.servicio)||[]).concat(p)));
+      byS.forEach((arr,sv)=>{gb.push([{content:sv,colSpan:1+pdays.length,styles:{fillColor:C.sub,textColor:C.g,fontStyle:'bold'}}]);arr.forEach(p=>gb.push([p.tarea,...pdays.map(d=>p.dias.includes(d)?'■':'')]))});
+      doc.autoTable({...TB(P),startY:P.y,head:[['Tarea',...pdays.map(d=>`${['','L','M','M','J','V'][pd(d).getDay()]}\n${dshort(d)}`)]],body:gb,styles:{...TB(P).styles,fontSize:7.2},
+        headStyles:{fillColor:C.g,textColor:255,fontStyle:'bold',halign:'center',fontSize:6.6},columnStyles:{0:{cellWidth:62}},
+        didParseCell:d=>{if(d.section==='body'&&d.column.index>0&&d.cell.raw==='■'){d.cell.styles.fillColor=C.cafe;d.cell.styles.textColor=C.cafe}else if(d.section==='body'&&d.column.index>0){d.cell.styles.halign='center'}}});
+      P.y=doc.lastAutoTable.finalY+9}else{doc.setFontSize(9);doc.text('Sin tareas programadas para el período.',M,P.y);P.y+=8}
+    P.page();P.sec(6,'Bitácora de terreno','Registro completo del período, en orden cronológico.');
+    doc.autoTable({...TB(P),startY:P.y,head:[['Fecha','Serv.','Actividad','Tarea','Sitio','Sector','Cantidad']],body:tableRows().sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(r=>[dmy(r.fecha),r.cod,r.actividad,r.tarea,r.sitio,r.sector,r.cantidad!=null?`${nf(r.cantidad)} ${r.unidad}`:'']),
+      styles:{...TB(P).styles,fontSize:7.4},columnStyles:{0:{cellWidth:18},1:{cellWidth:10},4:{cellWidth:16},5:{cellWidth:18},6:{cellWidth:20,halign:'right'}}});
+    P.finish(true);
+    await save(`Reporte_Avance_Kelai_Terra_${stamp()}.pdf`,doc.output('blob'));
+  }catch(e){console.error(e);toast('No se pudo generar el PDF. Revisa tu conexión e intenta de nuevo.',true)}
+  btn.disabled=false;
+};
+$('dPdf').onclick=async()=>{
+  const btn=$('dPdf');btn.disabled=true;
+  try{
+    const P=await pdfBase('Parte diario de terreno');const{doc,W,H,M}=P;P.header();const{rs,byS,tot,prog}=parteData(parteDate);
+    const dl=dlong(parteDate);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...C.ink);doc.text(dl.charAt(0).toUpperCase()+dl.slice(1),M,P.y+3);
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...C.mut);doc.text(`Mantenimiento de Reforestaciones Fundo El Mollar · Parte N° ${diasConReg().indexOf(parteDate)+1>0?diasConReg().indexOf(parteDate)+1:'—'}`,M,P.y+8.5);P.y+=14;
+    const sitios=new Set(rs.map(r=>r.sitio));
+    kpiBoxes(P,[[rs.length,'Registros del día'],[nf(tot.un||0,0),'Unidades (un)'],[nf(tot.ha||0,2),'Hectáreas (ha)'],[byS.size,'Servicios con trabajo'],[sitios.size,'Sitios / áreas']],P.y);P.y+=27;
+    if(!rs.length){doc.setFontSize(9.5);doc.setTextColor(...C.ink);doc.text('Sin registros de terreno para este día.',M,P.y);P.y+=10}
+    let n=1;byS.forEach((arr,sv)=>{P.sec(n++,sv);
+      doc.autoTable({...TB(P),startY:P.y,head:[['Actividad','Tarea','Sitio','Sector','Cantidad']],body:arr.map(r=>[r.actividad,r.tarea,r.sitio,r.sector,r.cantidad!=null?`${nf(r.cantidad)} ${r.unidad}`:'']),columnStyles:{2:{cellWidth:20},3:{cellWidth:20},4:{cellWidth:24,halign:'right',fontStyle:'bold'}}});P.y=doc.lastAutoTable.finalY+8});
+    if(prog.length&&parteDate>today){P.sec(n++,'Programado para este día');doc.autoTable({...TB(P),startY:P.y,head:[['Servicio','Actividad','Tarea']],body:prog.map(p=>[p.cod,p.actividad,p.tarea])});P.y=doc.lastAutoTable.finalY+8}
+    P.need(62);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...C.g);doc.text('Observaciones',M,P.y+3);P.y+=6;
+    doc.setDrawColor(...C.grid);doc.setLineWidth(.25);doc.roundedRect(M,P.y,W-2*M,24,1.5,1.5);for(let i=1;i<4;i++)doc.line(M+4,P.y+i*6,W-M-4,P.y+i*6);P.y+=38;
+    const sw=(W-2*M-20)/2;[['Supervisor de terreno','Consorcio Kelái Terra SpA'],['Administrador de Contrato','Consorcio Kelái Terra SpA']].forEach(([a,b],i)=>{const x=M+i*(sw+20);
+      doc.setDrawColor(...C.ink);doc.setLineWidth(.3);doc.line(x,P.y,x+sw,P.y);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...C.ink);doc.text(a,x+sw/2,P.y+4.5,{align:'center'});
+      doc.setFont('helvetica','normal');doc.setFontSize(7.8);doc.setTextColor(...C.mut);doc.text(b,x+sw/2,P.y+8.6,{align:'center'})});
+    P.finish(false);
+    await save(`Parte_Diario_Kelai_Terra_${dmy(parteDate)}.pdf`,doc.output('blob'));
+  }catch(e){console.error(e);toast('No se pudo generar el PDF. Revisa tu conexión e intenta de nuevo.',true)}
+  btn.disabled=false;
+};
+
+route();load(true);
+}
+</script>
+</body>
+</html>
